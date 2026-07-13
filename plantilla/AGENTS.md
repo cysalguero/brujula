@@ -4,8 +4,9 @@
 > Las reglas completas están en `CLAUDE.md` (Claude) y `GEMINI.md` (Gemini).
 
 **Regla número 1 — OBLIGATORIA:** este proyecto se trabaja según `obsidian/PROTOCOLO.md`.
-Antes de modificar cualquier archivo de código: leer `obsidian/INDICE.md` y las páginas wiki
-del área afectada. Al terminar: actualizar la wiki + `obsidian/log/` antes del commit.
+Lectura cero: `obsidian/restricciones.md` (~200 tokens) SIEMPRE primero. Después, antes de
+modificar cualquier archivo de código: leer `obsidian/INDICE.md` y las páginas wiki del área
+afectada. Al terminar: actualizar la wiki + `obsidian/log/` antes del commit.
 
 **Señal de cumplimiento:** al iniciar una tarea no trivial, anótala en `obsidian/tareas.md`
 como "en curso (nombre del agente)". Si un agente no deja esta marca, no siguió el protocolo.

@@ -6,16 +6,22 @@
 ## Flujo obligatorio por tarea
 
 1. **Instrucción** — el dueño pide la tarea.
-2. **Contexto + Plan** — la IA lee [[INDICE]] → sigue los enlaces del área afectada →
-   presenta un plan corto. **No se toca código sin plan aprobado** (salvo tareas triviales
-   de 1 archivo donde el plan cabe en una frase). La primera vez que en la sesión se vaya a
-   **tocar o explicar el proyecto** (mismo disparador de la lectura perezosa), leer también
-   [[vision]] — el norte del proyecto en lenguaje humano. **Una sola vez por sesión, no en
-   cada mensaje.** Para consultas sueltas que no tocan el proyecto, no hace falta abrirla.
-3. **Implementación** — cambio mínimo, respetando las convenciones de la wiki.
-4. **Pruebas** — el dueño prueba con `{{COMANDO_Y_FORMA_DE_PROBAR}}`. Si falla, volver al paso 3.
-5. **Documentar + Git** — la IA actualiza las páginas wiki afectadas, agrega entrada en
-   `log/AAAA-MM.md`, y hace UN commit con código + docs juntos.
+2. **Restricciones + Contexto** — la IA lee [[restricciones]] SIEMPRE PRIMERO (~200 tokens,
+   antes incluso del INDICE) → [[INDICE]] → sigue los enlaces del área afectada. La primera
+   vez que en la sesión se vaya a **tocar o explicar el proyecto** (mismo disparador de la
+   lectura perezosa), leer también [[vision]] — el norte del proyecto en lenguaje humano.
+   **Una sola vez por sesión, no en cada mensaje.** Para consultas sueltas que no tocan el
+   proyecto, no hace falta abrirla.
+3. **Plan** — tarea trivial de 1 archivo: plan de una frase en la conversación. Tarea grande
+   (cruza áreas / refactor / bug raro): **plan persistido** en `.claude/plans/` (ver sección
+   "Planes persistidos y subagentes"). **No se toca código sin plan aprobado por el dueño.**
+   Al iniciar, anotarse "en curso" en `tareas.md`.
+4. **Implementación** — cambio mínimo, paso a paso del plan, respetando las convenciones de la wiki.
+5. **Pruebas** — el dueño prueba con `{{COMANDO_Y_FORMA_DE_PROBAR}}`. Si falla, volver al paso 4
+   (el plan persistido se retoma, no se replanifica desde cero).
+6. **Documentar + Git** — la IA actualiza las páginas wiki afectadas, agrega entrada en
+   `log/AAAA-MM.md`, destila y archiva el plan si lo hubo, mueve la tarea a "hecha", y hace
+   UN commit con código + docs juntos.
 
 ## Lectura perezosa (ahorro de tokens) — clasificación OBJETIVA
 
@@ -35,6 +41,10 @@ La categoría NO se decide por "se siente fácil/difícil". Se decide con estas 
 | Cruza áreas | página de CADA área tocada |
 | Grande / refactor / bug raro | + `wiki/decisiones/` y `wiki/errores/` relevantes |
 
+**Cuánto cargar (grep-first):** en páginas wiki largas (>~150 líneas), buscar la sección exacta
+con Grep en vez de leer el documento completo. Los criterios de arriba deciden CUÁNDO leer;
+esta regla decide CUÁNTO. [[restricciones]] está exenta: se lee entera, siempre.
+
 **Regla de desempate: ante la duda, LEER.** Leer 2 páginas de más cuesta centavos; ejecutar
 mal una tarea compleja cuesta la tarea entera más el arreglo. El ahorro de tokens NUNCA
 justifica saltarse contexto en una tarea que modifica código.
@@ -53,6 +63,27 @@ NO leer toda la wiki "por si acaso". El índice existe para leer solo lo necesar
   manda sobre el "cómo".
 - **`vision.md` solo la edita el dueño.** Las IAs no la reescriben por su cuenta; la tocan
   únicamente cuando el dueño expresa/añade/cambia su visión, y aun así confirmando el texto con él.
+
+## Planes persistidos y subagentes (tareas grandes)
+
+Para tareas que cruzan áreas, refactors o bugs raros, el plan no vive solo en la conversación:
+
+- **Plan persistido**: se escribe en `.claude/plans/AAAA-MM-DD-tema-plan.md` (formato en el
+  LEEME de esa carpeta). Sobrevive al `/clear`; si la ejecución falla, se retoma, no se replanifica.
+- **Subagentes**: si existe un agente del área en `.claude/agents/` (registrados en `CLAUDE.md`),
+  él investiga y escribe el plan. Los subagentes **SOLO planifican, nunca implementan** — el
+  agente principal ejecuta el plan aprobado.
+- **Regla de destilado**: al cerrar la tarea, lo valioso del plan migra a `wiki/decisiones/` o
+  `wiki/errores/`, y el plan se archiva. Lo efímero (`.claude/`) se destila hacia lo permanente
+  (`obsidian/`), nunca al revés.
+- **MCP granular** (si el proyecto usa servidores MCP): definirlos todos en `.mcp.json` y
+  habilitar por sesión solo los que la tarea necesita (`.claude/settings.local.json`).
+
+## Estados de tarea (vocabulario fijo de `tareas.md`)
+
+`pendiente` · `en curso (nombre IA)` · `bloqueada (motivo)` · `hecha (fecha, IA)` ·
+`fallida (enlace al post-mortem)`. Una tarea fallida nunca se borra en silencio: deja rastro
+y alimenta `wiki/errores/`.
 
 ## Reparto entre IAs
 

@@ -3,7 +3,8 @@
 {{DESCRIPCION_CORTA — qué es el proyecto en 1-2 líneas}}
 
 > ⚠️ **PROTOCOLO OBLIGATORIO:** este proyecto se trabaja según `obsidian/PROTOCOLO.md`.
-> Antes de tocar código: leer `obsidian/INDICE.md` y seguir sus enlaces al área afectada.
+> **Lectura cero: `obsidian/restricciones.md`** (~200 tokens, reglas innegociables) — SIEMPRE
+> primero. Después: `obsidian/INDICE.md` y sus enlaces al área afectada.
 > Al terminar una tarea: actualizar las páginas wiki afectadas + `obsidian/log/` antes del commit.
 > **Todo cambio de código exige leer la wiki primero, sin excepción.** Solo consultas que no
 > modifican ni explican el sistema se responden directo. Ante la duda: leer (ver protocolo).

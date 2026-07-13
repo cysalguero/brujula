@@ -1,5 +1,8 @@
 # ÍNDICE — Mapa del proyecto {{PROYECTO}}
 
+> **Lectura cero, antes que este índice:** [[restricciones]] (~200 tokens) — las reglas
+> innegociables. Se leen enteras, en toda sesión que toque o explique el proyecto.
+
 > **Este archivo es el punto de entrada obligatorio.** Antes de tocar código, ubica aquí el área
 > que vas a modificar y lee SOLO las páginas indicadas. Reglas de trabajo: [[PROTOCOLO]].
 
@@ -26,6 +29,7 @@
 
 ## Estructura del vault
 
+- `restricciones.md` — las 5-8 reglas innegociables (~200 tokens). **Primera lectura, siempre.**
 - `vision.md` — el norte del proyecto en lenguaje humano (lo mantiene el dueño). **Léelo al iniciar sesión.**
 - `wiki/` — conocimiento del proyecto (lo mantienen las IAs).
 - `wiki/errores/` — post-mortems de bugs resueltos (consultar antes de re-diagnosticar).
@@ -35,3 +39,9 @@
 - `tareas.md` — backlog vivo (pendiente / en curso / hecho). Consultarlo al iniciar sesión.
 - `_plantillas/` — plantillas para páginas nuevas.
 - `historico/` — ⚠️ material viejo CONGELADO. NO usar como referencia; solo arqueología. Ver su LEEME.
+
+## El motor (fuera del vault): `.claude/`
+
+- `.claude/agents/` — subagentes especializados por área delicada. **Solo planifican, nunca implementan.**
+- `.claude/plans/` — planes persistidos de tareas grandes. Efímeros: al cerrar se destilan a la wiki y se archivan.
+- Regla de oro: lo efímero (`.claude/`) se destila hacia lo permanente (`obsidian/`), nunca al revés.

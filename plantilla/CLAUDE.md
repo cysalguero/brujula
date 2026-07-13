@@ -3,10 +3,18 @@
 {{DESCRIPCION_CORTA — qué es el proyecto en 1-2 líneas}}
 
 > ⚠️ **PROTOCOLO OBLIGATORIO:** este proyecto se trabaja según `obsidian/PROTOCOLO.md`.
-> Antes de tocar código: leer `obsidian/INDICE.md` y seguir sus enlaces al área afectada.
+> **Lectura cero: `obsidian/restricciones.md`** (~200 tokens, reglas innegociables) — SIEMPRE
+> primero. Después: `obsidian/INDICE.md` y sus enlaces al área afectada.
 > Al terminar una tarea: actualizar las páginas wiki afectadas + `obsidian/log/` antes del commit.
 > **Todo cambio de código exige leer la wiki primero, sin excepción.** Solo consultas que no
 > modifican ni explican el sistema se responden directo. Ante la duda: leer (ver protocolo).
+
+## Subagentes especializados
+
+{{SUBAGENTES — registrar aquí cada agente de `.claude/agents/` para que el agente principal
+sepa delegar. Formato: **{Área}** → `.claude/agents/{nombre}.md`. Los subagentes SOLO
+planifican (plan en `.claude/plans/`); el agente principal ejecuta el plan aprobado.
+Si el proyecto aún no tiene subagentes, dejar "(ninguno todavía)".}}
 
 ## Stack (resumen)
 
