@@ -1,0 +1,63 @@
+#!/bin/sh
+# Brujula v3.0 - pre-commit
+#   1. Verifica (vision, secretos, tokens UI, ganchos, typecheck/lint/test).
+#   2. Si pasa, anade la linea de bitacora AL PROPIO COMMIT, a cero tokens.
+#
+# La bitacora se escribe aqui y no en post-commit a proposito: el arbol de git se
+# congela despues de este hook, asi que es el ultimo punto donde un `git add` entra
+# al commit. Escribirla en post-commit (o en prepare-commit-msg, comprobado) dejaria
+# `obsidian/log/...` modificado sin commitear y `git status` sucio tras cada commit.
+#
+# Escapes:  BRUJULA_SIN_BITACORA=1   no registra la linea
+#           BRUJULA_SKIP=gate,gate   salta gates (ver .brujula/verificar.mjs)
+set -e
+
+GITDIR=$(git rev-parse --git-dir)
+
+# --- Nada de esto aplica a merges, rebases ni cherry-picks en curso ---
+if [ -e "$GITDIR/MERGE_HEAD" ] || [ -e "$GITDIR/REBASE_HEAD" ] \
+   || [ -d "$GITDIR/rebase-merge" ] || [ -d "$GITDIR/rebase-apply" ] \
+   || [ -e "$GITDIR/CHERRY_PICK_HEAD" ] || [ -e "$GITDIR/BISECT_LOG" ]; then
+  exit 0
+fi
+
+# --- Guardia anti-recursion: si ya estamos dentro de un hook de Brujula, salir ---
+if [ -n "$BRUJULA_EN_HOOK" ]; then exit 0; fi
+export BRUJULA_EN_HOOK=1
+
+# --- 1. Verificacion ---
+if [ ! -f .brujula/verificar.mjs ]; then
+  echo "Brujula: falta .brujula/verificar.mjs - commit permitido sin verificar." >&2
+  exit 0
+fi
+node .brujula/verificar.mjs --staged
+
+# --- 2. Bitacora (cero tokens: la escribe este script, no una IA) ---
+rm -f "$GITDIR/brujula-bitacora"
+[ -n "$BRUJULA_SIN_BITACORA" ] && exit 0
+
+RAMA=$(git symbolic-ref --short -q HEAD || git rev-parse --short HEAD 2>/dev/null || echo "sesion")
+RAMA_SLUG=$(printf '%s' "$RAMA" | tr '/:\\ ' '----' | tr -cd 'A-Za-z0-9._-')
+[ -z "$RAMA_SLUG" ] && RAMA_SLUG="sesion"
+MES=$(date +%Y-%m)
+DIA=$(date +%Y-%m-%d)
+HORA=$(date +%H:%M)
+LOG="obsidian/log/$MES/$DIA-$RAMA_SLUG.md"
+
+# Archivos reales del commit, excluyendo la propia bitacora.
+LISTA=$(git diff --cached --name-only --diff-filter=ACMR | grep -v '^obsidian/log/' || true)
+[ -z "$LISTA" ] && exit 0
+N=$(printf '%s\n' "$LISTA" | wc -l | tr -d ' ')
+MUESTRA=$(printf '%s\n' "$LISTA" | head -4 | sed 's/^/`/; s/$/`/' | tr '\n' ' ' | sed 's/ $//')
+[ "$N" -gt 4 ] && MUESTRA="$MUESTRA (+$((N - 4)))"
+
+mkdir -p "obsidian/log/$MES"
+if [ ! -f "$LOG" ]; then
+  printf -- '---\ntipo: bitacora\nfecha: %s\n---\n\n# Bitacora - %s\n\n> La escriben los hooks de git automaticamente, sin gastar tokens.\n> Las decisiones y los errores NO van aqui: van a `obsidian/wiki/`.\n\n' "$DIA" "$DIA" > "$LOG"
+fi
+printf -- '- **%s** · `%s` · %s archivo(s) · %s\n' "$HORA" "$RAMA" "$N" "$MUESTRA" >> "$LOG"
+
+git add "$LOG"
+# Deja la pista para que commit-msg pueda revertirla si rechaza el commit.
+printf '%s\n' "$LOG" > "$GITDIR/brujula-bitacora"
+exit 0

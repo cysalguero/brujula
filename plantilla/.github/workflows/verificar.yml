@@ -1,0 +1,52 @@
+name: verificar
+
+# La red de seguridad del lado del servidor. Los hooks de git son locales y se
+# pueden saltar con --no-verify o con BRUJULA_SKIP; esto no.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  brujula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Solo si el proyecto tiene dependencias que instalar.
+      - name: Instalar dependencias
+        run: |
+          if [ -f package-lock.json ]; then npm ci
+          elif [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile
+          elif [ -f yarn.lock ]; then corepack enable && yarn install --immutable
+          elif [ -f package.json ]; then npm install
+          else echo "Sin package.json: nada que instalar."
+          fi
+
+      # Ganchos, secretos, tokens UI, typecheck/lint/test/build segun .brujula/config.json
+      - name: Brujula
+        run: node .brujula/verificar.mjs --ci
+
+      # Los hooks locales se pueden saltar; el gate de documentacion no deberia.
+      # Aqui se revisa sobre los commits que trae la rama o el PR.
+      - name: Gate de documentacion sobre los commits nuevos
+        if: github.event_name == 'pull_request'
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          CODIGO=$(git diff --name-only "$BASE" "$HEAD" -- src | wc -l)
+          DOCS=$(git diff --name-only "$BASE" "$HEAD" -- obsidian \
+                 | grep -v '^obsidian/log/' | wc -l)
+          echo "archivos de codigo: $CODIGO | archivos de documentacion: $DOCS"
+          if [ "$CODIGO" -gt 0 ] && [ "$DOCS" -eq 0 ]; then
+            echo "::error::Este PR toca codigo y no documenta nada en obsidian/ (la bitacora no cuenta)."
+            exit 1
+          fi

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Brujula v3.0 - commit-msg
+# Gate de documentacion. Vive aqui y no en pre-commit porque necesita leer el
+# mensaje del commit, que todavia no existe cuando corre pre-commit.
+#
+# Si rechaza, deshace la linea de bitacora que pre-commit ya habia anadido,
+# para que un commit bloqueado no deje basura en el arbol de trabajo.
+set -e
+
+GITDIR=$(git rev-parse --git-dir)
+
+if [ -e "$GITDIR/MERGE_HEAD" ] || [ -d "$GITDIR/rebase-merge" ] || [ -d "$GITDIR/rebase-apply" ] \
+   || [ -e "$GITDIR/CHERRY_PICK_HEAD" ]; then
+  exit 0
+fi
+
+[ -f .brujula/verificar.mjs ] || exit 0
+
+revertir_bitacora() {
+  PISTA="$GITDIR/brujula-bitacora"
+  [ -f "$PISTA" ] || return 0
+  LOG=$(cat "$PISTA")
+  rm -f "$PISTA"
+  [ -n "$LOG" ] || return 0
+  if git cat-file -e "HEAD:$LOG" 2>/dev/null; then
+    # Ya existia: devuelvelo a como estaba en HEAD.
+    git show "HEAD:$LOG" > "$LOG"
+    git add "$LOG"
+  else
+    # Lo creo este commit: quitalo del indice y del disco.
+    git rm --cached -q --force "$LOG" 2>/dev/null || true
+    rm -f "$LOG"
+  fi
+  echo "Brujula: linea de bitacora revertida (el commit fue rechazado)." >&2
+}
+
+if ! node .brujula/verificar.mjs --mensaje "$1"; then
+  revertir_bitacora
+  exit 1
+fi
+exit 0

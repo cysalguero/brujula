@@ -1,0 +1,47 @@
+# Brujula v3.0
+# CRITICO EN WINDOWS: los hooks de git los ejecuta sh (Git Bash). Un solo \r\n
+# al final de la shebang hace que Windows falle con un error ilegible tipo
+# "cannot execute: required file not found" o "\r: command not found", y el
+# commit se rompe sin explicacion. Forzar LF aqui es lo que evita eso.
+.githooks/*     text eol=lf
+*.sh            text eol=lf
+*.mjs           text eol=lf
+*.bash          text eol=lf
+
+# El resto: normaliza en el repo, respeta el sistema al hacer checkout.
+*               text=auto
+
+# Archivos que ACUMULAN lineas de varias ramas. Con `union`, git conserva las
+# lineas de los dos lados en vez de abrir un conflicto.
+#
+# INDICE.md tiene una tabla generada con una fila por pagina de wiki: si dos
+# worktrees paralelos anaden una pagina cada uno, el merge normal choca. Con
+# union no se pierde ninguna fila, y el gate de `ganchos` obliga a correr
+# `node .brujula/generar.mjs` despues del merge, que reescribe la tabla
+# ordenada y sin duplicados. Nunca se pierde informacion.
+obsidian/INDICE.md          merge=union
+
+# Las bitacoras son append-only y van por rama y dia, asi que casi nunca chocan.
+# Si dos commits del mismo dia y rama se cruzan, union conserva las dos lineas.
+obsidian/log/**/*.md        merge=union
+
+# Binarios: nunca tocar.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.webp          binary
+*.avif          binary
+*.ico           binary
+*.pdf           binary
+*.woff          binary
+*.woff2         binary
+*.ttf           binary
+*.otf           binary
+*.mp4           binary
+*.webm          binary
+
+# Los lockfiles no aportan nada en una revision de diff.
+package-lock.json   -diff linguist-generated
+pnpm-lock.yaml      -diff linguist-generated
+yarn.lock           -diff linguist-generated

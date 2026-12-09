@@ -1,47 +1,56 @@
-# ÍNDICE — Mapa del proyecto {{PROYECTO}}
+---
+tipo: indice
+actualizado: {{AAAA-MM-DD}}
+---
 
-> **Lectura cero, antes que este índice:** [[restricciones]] (~200 tokens) — las reglas
-> innegociables. Se leen enteras, en toda sesión que toque o explique el proyecto.
+# ÍNDICE — el mapa de {{PROYECTO}}
 
-> **Este archivo es el punto de entrada obligatorio.** Antes de tocar código, ubica aquí el área
-> que vas a modificar y lee SOLO las páginas indicadas. Reglas de trabajo: [[PROTOCOLO]].
+> **Qué es esta página.** El mapa de la wiki: qué página cubre qué parte del código. Se lee
+> cuando necesitas saber cómo funciona algo, y de aquí se abre **solo la página que aplica**
+> —nunca la wiki entera.
+>
+> **La tabla se genera sola.** La construye `node .brujula/generar.mjs` leyendo el frontmatter
+> de cada página de `wiki/`. No la edites a mano: se sobrescribe.
 
-> **Antes que el mapa técnico, lee el norte:** [[vision]] — qué es este proyecto y qué quiere
-> lograr, en lenguaje humano. Es la brújula que desempata cuando una decisión técnica tiene dos
-> caminos válidos. Léelo una sola vez por sesión, cuando vayas a tocar o explicar el proyecto
-> (no en cada consulta). Si una tarea va contra la visión: avisar al dueño antes de hacerla.
+## Constitución (se lee antes que esto)
 
-## ¿Qué vas a tocar? → Lee esto primero
+| Página | Para qué |
+|---|---|
+| [[restricciones]] | **Lectura cero.** Lo que duele si se viola. |
+| [[PROTOCOLO]] | El flujo de trabajo obligatorio. |
+| [[vision]] | El porqué del proyecto, en palabras del dueño. Desempata. |
+| [[ENRUTAMIENTO]] | Qué IA y qué modelo para qué subtarea. |
+| [[IDENTIDAD-VISUAL]] | Tokens, tipografía y criterio estético. |
 
-> Rellenar durante el bootstrap: una fila por área real del código. La primera fila
-> ("no sé por dónde empezar" → arquitectura) se mantiene siempre.
+## Estado
 
-| Área | Página(s) obligatoria(s) | Código que cubre |
-| --- | --- | --- |
-| Visión general / no sé por dónde empezar | [[arquitectura]] | todo |
-| {{AREA}} | {{[[pagina-wiki]]}} | {{rutas/de/codigo}} |
+| Página | Para qué |
+|---|---|
+| [[tareas]] | El backlog del dueño. |
+| `planes/` | Planes de tareas grandes, en curso. |
+| `log/` | Bitácora automática por sesión. La escriben los hooks. |
 
-## Reglas transversales (aplican SIEMPRE)
+## Wiki técnica
 
-- Antes de diagnosticar un bug "raro" → revisa `wiki/errores/` (quizá ya se resolvió antes).
-- Decisiones de diseño importantes viven en `wiki/decisiones/`.
-- {{REGLAS_TRANSVERSALES_DEL_PROYECTO — p. ej. "si tocas X, la página [[Y]] es la fuente de verdad"}}
+<!-- BRUJULA:TABLA:INICIO -->
 
-## Estructura del vault
+_(Sin páginas todavía. Se llena sola con `node .brujula/generar.mjs` en cuanto exista la primera página en `obsidian/wiki/` con frontmatter completo.)_
 
-- `restricciones.md` — las 5-8 reglas innegociables (~200 tokens). **Primera lectura, siempre.**
-- `vision.md` — el norte del proyecto en lenguaje humano (lo mantiene el dueño). **Léelo al iniciar sesión.**
-- `wiki/` — conocimiento del proyecto (lo mantienen las IAs).
-- `wiki/errores/` — post-mortems de bugs resueltos (consultar antes de re-diagnosticar).
-- `wiki/decisiones/` — una nota por decisión de arquitectura (formato en `_plantillas/`).
-- `log/` — bitácora append-only por mes: cada sesión de IA anota qué hizo.
-- `inbox/` — notas sueltas del dueño; las IAs las procesan y archivan.
-- `tareas.md` — backlog vivo (pendiente / en curso / hecho). Consultarlo al iniciar sesión.
-- `_plantillas/` — plantillas para páginas nuevas.
-- `historico/` — ⚠️ material viejo CONGELADO. NO usar como referencia; solo arqueología. Ver su LEEME.
+<!-- BRUJULA:TABLA:FIN -->
 
-## El motor (fuera del vault): `.claude/`
+## Cómo se añade una página
 
-- `.claude/agents/` — subagentes especializados por área delicada. **Solo planifican, nunca implementan.**
-- `.claude/plans/` — planes persistidos de tareas grandes. Efímeros: al cerrar se destilan a la wiki y se archivan.
-- Regla de oro: lo efímero (`.claude/`) se destila hacia lo permanente (`obsidian/`), nunca al revés.
+1. Copia `_plantillas/pagina-wiki.md` a `wiki/nombre-del-area.md`.
+2. Rellena el frontmatter: `titulo`, `archivos`, `actualizado`. **Sin `{{marcadores}}`**, o la
+   página no entra al índice.
+3. `node .brujula/generar.mjs` — la tabla de arriba se actualiza sola.
+
+## Dónde va cada cosa
+
+| Lo que descubriste | Dónde va |
+|---|---|
+| Cómo funciona un área del código | `wiki/area.md` |
+| Por qué se eligió A y no B | `wiki/decisiones/` (`_plantillas/decision.md`) |
+| Un error que costó caro | `wiki/errores/` (`_plantillas/post-mortem.md`) |
+| Una dirección visual elegida | `wiki/decisiones/` (`_plantillas/direccion-visual.md`) |
+| Qué pasó en un commit | nada: lo escribe el hook en `log/` |

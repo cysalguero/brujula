@@ -1,0 +1,47 @@
+# Obsidian: la configuracion de la app es personal de cada maquina.
+# Las NOTAS si se versionan (son el cerebro del proyecto); la config de la app, no.
+.obsidian/
+.trash/
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+.next/
+out/
+.turbo/
+.svelte-kit/
+.astro/
+coverage/
+*.tsbuildinfo
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.credentials.json
+
+# Memoria efimera de los harnesses (lo permanente vive en obsidian/)
+.claude/plans/
+.claude/todos/
+.claude/shell-snapshots/
+.aider*
+.cursor/rules/_generated/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+
+# Logs y temporales locales
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+.cache/
+tmp/
+.tmp/

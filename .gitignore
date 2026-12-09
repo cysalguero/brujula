@@ -1,2 +1,20 @@
 # Config local de Obsidian (por-máquina, no se versiona)
 .obsidian/
+
+# Artefactos GENERADOS que no deben vivir en la plantilla.
+#
+# `plantilla/` es la FUENTE: los ganchos y los subagentes nativos los crea
+# `generar.mjs` cuando instancias el proyecto, ya con el nombre real sustituido.
+# Si se commitean aquí viajan con `{{PROYECTO}}` sin rellenar y duplican
+# `obsidian/agentes/`. En un proyecto real sí se versionan; en la plantilla, no.
+plantilla/AGENTS.md
+plantilla/CLAUDE.md
+plantilla/GEMINI.md
+plantilla/QWEN.md
+plantilla/.claude/
+plantilla/obsidian/log/20*/
+
+# Temporales
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,41 @@
+{
+  "primario": "agents",
+  "activos": ["agents", "claude", "gemini"],
+  "catalogo": {
+    "agents": {
+      "archivo": "AGENTS.md",
+      "nombre": "Estandar AGENTS.md",
+      "usadoPor": "Codex, OpenCode, Cursor, Antigravity, DeepSeek Harness, Pi, Zed y cualquier agente que lea AGENTS.md",
+      "agentesEn": null
+    },
+    "claude": {
+      "archivo": "CLAUDE.md",
+      "nombre": "Claude Code",
+      "usadoPor": "Claude Code (CLI, escritorio, web, extensiones de IDE)",
+      "agentesEn": ".claude/agents"
+    },
+    "gemini": {
+      "archivo": "GEMINI.md",
+      "nombre": "Gemini CLI / Antigravity",
+      "usadoPor": "Gemini CLI y Antigravity",
+      "agentesEn": null
+    },
+    "opencode": {
+      "archivo": "AGENTS.md",
+      "nombre": "OpenCode",
+      "usadoPor": "OpenCode (ya cubierto por AGENTS.md)",
+      "agentesEn": null
+    },
+    "qwen": {
+      "archivo": "QWEN.md",
+      "nombre": "Qwen Code",
+      "usadoPor": "Qwen Code",
+      "agentesEn": null
+    }
+  },
+  "_comentarios": {
+    "primario": "El gancho canonico. AGENTS.md es el estandar de facto entre harnesses.",
+    "activos": "Solo estos se generan. Anade o quita segun las IAs que uses de verdad.",
+    "agentesEn": "Si el harness soporta subagentes nativos, obsidian/agentes/*.md se sincroniza ahi."
+  }
+}

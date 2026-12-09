@@ -1,0 +1,28 @@
+#!/bin/sh
+# Brujula v3.0 - post-commit
+#
+# NO ESCRIBE NADA EN EL ARBOL DE TRABAJO. A proposito.
+#
+# La bitacora ya quedo dentro del commit porque la anadio pre-commit, que es el
+# ultimo hook capaz de modificar el indice. Si este hook escribiera el log aqui,
+# cada `git commit` terminaria con `obsidian/log/...` modificado sin commitear y
+# `git status` nunca estaria limpio. Ese es exactamente el bug que esta version evita.
+#
+# Aqui solo se limpia la pista de reversion y se confirma al humano.
+set -e
+
+GITDIR=$(git rev-parse --git-dir)
+rm -f "$GITDIR/brujula-bitacora"
+
+[ -n "$BRUJULA_SILENCIO" ] && exit 0
+
+RAMA=$(git symbolic-ref --short -q HEAD || git rev-parse --short HEAD 2>/dev/null || echo "sesion")
+RAMA_SLUG=$(printf '%s' "$RAMA" | tr '/:\\ ' '----' | tr -cd 'A-Za-z0-9._-')
+[ -z "$RAMA_SLUG" ] && RAMA_SLUG="sesion"
+MES=$(date +%Y-%m)
+DIA=$(date +%Y-%m-%d)
+LOG="obsidian/log/$MES/$DIA-$RAMA_SLUG.md"
+if git cat-file -e "HEAD:$LOG" 2>/dev/null; then
+  echo "Brujula: bitacora registrada dentro del commit -> $LOG"
+fi
+exit 0

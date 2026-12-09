@@ -1,117 +1,207 @@
-# PROTOCOLO — Reglas de trabajo para las IAs
+---
+tipo: protocolo
+version: 3.0
+actualizado: {{AAAA-MM-DD}}
+---
 
-> Fuente única del flujo de trabajo. `CLAUDE.md`, `GEMINI.md` y `AGENTS.md` apuntan aquí.
-> Para cambiar el modelo de trabajo, se edita ESTE archivo (y se commitea).
+# PROTOCOLO — cómo se trabaja en {{PROYECTO}}
 
-## Flujo obligatorio por tarea
+> **Qué es esta página.** El flujo de trabajo obligatorio para cualquier IA que toque este
+> proyecto. Manda sobre los hábitos por defecto de cualquier harness. Lo mantiene el dueño;
+> las IAs lo leen y lo siguen.
+>
+> La versión corta vive en el gancho generado (`AGENTS.md`). Esta es la versión completa con
+> los porqués.
 
-1. **Instrucción** — el dueño pide la tarea.
-2. **Restricciones + Contexto** — la IA lee [[restricciones]] SIEMPRE PRIMERO (~200 tokens,
-   antes incluso del INDICE) → [[INDICE]] → sigue los enlaces del área afectada. La primera
-   vez que en la sesión se vaya a **tocar o explicar el proyecto** (mismo disparador de la
-   lectura perezosa), leer también [[vision]] — el norte del proyecto en lenguaje humano.
-   **Una sola vez por sesión, no en cada mensaje.** Para consultas sueltas que no tocan el
-   proyecto, no hace falta abrirla.
-3. **Plan** — tarea trivial de 1 archivo: plan de una frase en la conversación. Tarea grande
-   (cruza áreas / refactor / bug raro): **plan persistido** en `.claude/plans/` (ver sección
-   "Planes persistidos y subagentes"). **No se toca código sin plan aprobado por el dueño.**
-   Al iniciar, anotarse "en curso" en `tareas.md`.
-4. **Implementación** — cambio mínimo, paso a paso del plan, respetando las convenciones de la wiki.
-5. **Pruebas** — el dueño prueba con `{{COMANDO_Y_FORMA_DE_PROBAR}}`. Si falla, volver al paso 4
-   (el plan persistido se retoma, no se replanifica desde cero).
-6. **Documentar + Git** — la IA actualiza las páginas wiki afectadas, agrega entrada en
-   `log/AAAA-MM.md`, destila y archiva el plan si lo hubo, mueve la tarea a "hecha", y hace
-   UN commit con código + docs juntos.
+---
 
-## Lectura perezosa (ahorro de tokens) — clasificación OBJETIVA
+## 0. El principio que gobierna todo
 
-La categoría NO se decide por "se siente fácil/difícil". Se decide con estas preguntas, en orden:
+**Calidad al 100 %, cero desperdicio.** No son dos objetivos en tensión: son cosas distintas.
 
-1. **¿La tarea modifica algún archivo del proyecto?** → SÍ = leer wiki obligatorio (mínimo
-   [[INDICE]] + página del área). Sin excepciones, por trivial que parezca el cambio.
-2. **¿Hay que explicar o diagnosticar comportamiento del sistema?** (un "por qué pasa X",
-   "cómo funciona Y", "no funciona Z") → leer [[INDICE]] + página del área; si es un bug,
-   también `wiki/errores/`.
-3. **Solo si NO aplica ninguna de las dos** (conocimiento general, opinión, redactar un texto,
-   pregunta que no toca este proyecto) → responder directo sin leer wiki.
-
-| Alcance del cambio | Qué leer además del mínimo |
+| | |
 |---|---|
-| 1 archivo / 1 área (CSS, texto) | nada más (~2 archivos en total) |
-| Cruza áreas | página de CADA área tocada |
-| Grande / refactor / bug raro | + `wiki/decisiones/` y `wiki/errores/` relevantes |
+| **Lo que NUNCA se recorta** | Profundidad de razonamiento. Nivel de modelo. `effort`. Lectura del código **relevante**. Tiempo de pensar en un diseño. Rigor de una auditoría. |
+| **Lo único que se corta** | Lecturas ciegas de archivos enteros irrelevantes. Logs sin filtrar. Relecturas. Volcados que no cambian ninguna decisión. Duplicados. Ruido. |
 
-**Cuánto cargar (grep-first):** en páginas wiki largas (>~150 líneas), buscar la sección exacta
-con Grep en vez de leer el documento completo. Los criterios de arriba deciden CUÁNDO leer;
-esta regla decide CUÁNTO. [[restricciones]] está exenta: se lee entera, siempre.
+Un bug que se escapa a producción, o una arquitectura que hay que rehacer, cuestan órdenes de
+magnitud más que los tokens que se «ahorraron» pensando menos. **Gasta lo que haya que gastar.
+Pero no un token en basura.**
 
-**Regla de desempate: ante la duda, LEER.** Leer 2 páginas de más cuesta centavos; ejecutar
-mal una tarea compleja cuesta la tarea entera más el arreglo. El ahorro de tokens NUNCA
-justifica saltarse contexto en una tarea que modifica código.
+Las seis reglas operativas están en [[restricciones]] §B. No son sugerencias.
 
-NO leer toda la wiki "por si acaso". El índice existe para leer solo lo necesario.
+---
 
-## Regla de coherencia
+## 1. Las dos memorias
 
-- **La verdad es el código.** Si una página wiki contradice el código, corregir la página
-  ANTES de continuar con la tarea.
-- Prohibido commitear código sin su actualización de wiki correspondiente (si el cambio
-  afecta algo documentado).
-- Cada página wiki lleva frontmatter `archivos:` (rutas que cubre) y `actualizado:` (fecha).
-- **Coherencia con la visión.** Si una tarea contradice [[vision]], NO ejecutarla en silencio:
-  avisar al dueño y esperar su OK antes de seguir. La visión manda sobre el "qué"; el código
-  manda sobre el "cómo".
-- **`vision.md` solo la edita el dueño.** Las IAs no la reescriben por su cuenta; la tocan
-  únicamente cuando el dueño expresa/añade/cambia su visión, y aun así confirmando el texto con él.
+```
+obsidian/   = el cerebro.  Permanente, versionado, de lectura humana. Es la fuente de verdad.
+.claude/ .gemini/ ...      = el motor. Efímero, por harness, desechable. Nunca fuente de verdad.
+```
 
-## Planes persistidos y subagentes (tareas grandes)
+Todo lo valioso **se destila hacia `obsidian/`**, nunca al revés. Si una conclusión solo existe
+en el historial de un chat, está perdida.
 
-Para tareas que cruzan áreas, refactors o bugs raros, el plan no vive solo en la conversación:
+| Pieza | Para qué |
+|---|---|
+| [[restricciones]] | Lectura cero. Lo que duele si se viola. |
+| [[PROTOCOLO]] | Este archivo. El cómo. |
+| [[vision]] | El porqué, en palabras del dueño. **Solo él lo edita.** Desempata decisiones. |
+| [[INDICE]] | El mapa de la wiki. Se genera solo. |
+| [[ENRUTAMIENTO]] | Qué IA y qué modelo para qué subtarea. |
+| [[IDENTIDAD-VISUAL]] | Los tokens, la tipografía y el criterio estético. |
+| [[tareas]] | El backlog del dueño. |
+| `wiki/` | Cómo funciona cada área. Una página por área. |
+| `wiki/decisiones/` | Por qué se eligió A y no B. |
+| `wiki/errores/` | Post-mortems. Un error documentado no se repite. |
+| `planes/` | Planes de tareas grandes. Sobreviven a un `/clear`. |
+| `log/` | Bitácora automática. **La escriben los hooks, no las IAs.** |
+| `agentes/` | Los auditores especializados. Se sincronizan a cada harness. |
 
-- **Plan persistido**: se escribe en `.claude/plans/AAAA-MM-DD-tema-plan.md` (formato en el
-  LEEME de esa carpeta). Sobrevive al `/clear`; si la ejecución falla, se retoma, no se replanifica.
-- **Subagentes**: si existe un agente del área en `.claude/agents/` (registrados en `CLAUDE.md`),
-  él investiga y escribe el plan. Los subagentes **SOLO planifican, nunca implementan** — el
-  agente principal ejecuta el plan aprobado.
-- **Regla de destilado**: al cerrar la tarea, lo valioso del plan migra a `wiki/decisiones/` o
-  `wiki/errores/`, y el plan se archiva. Lo efímero (`.claude/`) se destila hacia lo permanente
-  (`obsidian/`), nunca al revés.
-- **MCP granular** (si el proyecto usa servidores MCP): definirlos todos en `.mcp.json` y
-  habilitar por sesión solo los que la tarea necesita (`.claude/settings.local.json`).
+---
 
-## Estados de tarea (vocabulario fijo de `tareas.md`)
+## 2. Lectura perezosa (con criterio objetivo, no «si parece necesario»)
 
-`pendiente` · `en curso (nombre IA)` · `bloqueada (motivo)` · `hecha (fecha, IA)` ·
-`fallida (enlace al post-mortem)`. Una tarea fallida nunca se borra en silencio: deja rastro
-y alimenta `wiki/errores/`.
+Leer de más cuesta; leer de menos cuesta más. El criterio es mecánico:
 
-## Reparto entre IAs
+| Si vas a… | Lee, una vez por sesión |
+|---|---|
+| cualquier cosa que toque el proyecto | `restricciones.md` **siempre, primero** |
+| tocar o explicar el proyecto | `vision.md` |
+| buscar cómo funciona algo | `INDICE.md` → y de ahí **solo** la página que aplique |
+| tocar `.tsx`, `.css` o cualquier cosa visual | `IDENTIDAD-VISUAL.md` |
+| decidir qué IA/modelo usar para una subtarea | `ENRUTAMIENTO.md` |
+| retomar trabajo a medias | `tareas.md` y `planes/` |
 
-> Si solo trabajas con una IA, elimina esta sección. Si trabajas con varias, define el rol
-> de cada una — el criterio útil es "ligera vs. pesada", no la marca.
+Para una pregunta suelta que no toca el proyecto, **no abras nada de esto**. Y nada de esto se
+relee en cada mensaje: una vez por sesión.
 
-- **{{IA_LIGERA}}** (p. ej. la del editor): preguntas, frontend/CSS, textos, ajustes visuales,
-  tareas de un solo módulo.
-- **{{IA_PESADA}}** (p. ej. la de terminal): cambios que cruzan backend+frontend, refactors,
-  debugging duro, {{AREAS_DELICADAS_DEL_PROYECTO}}.
-- **Anti-conflicto**: nunca dos IAs con tareas activas sobre los mismos archivos. Al iniciar
-  una tarea no trivial, anotarla en `tareas.md` como "en curso (nombre de la IA)"; al
-  terminar, moverla a "Hecho".
+---
 
-## Cierre de sesión
+## 3. El ciclo de trabajo
 
-Cuando el dueño diga **"cierra la sesión"** (típicamente antes de un /clear): volcar a
-`log/AAAA-MM.md` todo lo valioso que haya quedado solo en la conversación — decisiones
-habladas, alternativas descartadas y por qué, pendientes nuevos (también a `tareas.md`),
-y cualquier lección que merezca página en `wiki/errores/` o `wiki/decisiones/`.
-Destilado, no transcripción: 5-15 líneas máximo.
+### Paso 1 — Orientarse
+`restricciones.md`. Después, según la tabla de arriba, lo que aplique. `Grep` para localizar; `Read`
+con `offset`/`limit` para leer solo la parte que importa.
 
-## Reglas duras del stack (violarlas = bug)
+### Paso 2 — Planificar (solo si la tarea es grande)
+Una tarea es grande si cruza áreas, es un refactor, o es un bug cuya causa no está clara.
+Entonces: un plan en `planes/AAAA-MM-DD-tema.md`, **aprobado por el dueño antes de ejecutar**.
 
-> Rellenar durante el bootstrap leyendo el código real: convenciones de las que depende el
-> proyecto y que una IA sin contexto rompería. Ejemplos del tipo de regla que va aquí:
-> idioma de UI/logs/comentarios · patrones obligatorios (singletons, puntos de entrada) ·
-> sanitización de entradas · dónde viven los secretos · features eliminados que NO deben
-> reintroducirse · áreas que exigen leer una página wiki antes de tocarlas.
+El plan lo escribe **quien va a ejecutarlo**, no un subagente. Un subagente que planifica explora
+en frío, entrega un plan con pérdida, y luego el que ejecuta tiene que volver a explorar: se paga
+el doble y se trabaja con información degradada.
 
-{{REGLAS_DURAS_DEL_STACK}}
+### Paso 3 — Ejecutar
+En la misma sesión que planificó, siempre que se pueda. Las cachés de prompt son **por modelo**:
+pasarle el plan a otro modelo le obliga a reconstruir en frío lo que ya estaba caliente.
+
+Lo que sí se delega (ver [[ENRUTAMIENTO]]) es **trabajo que no necesita el contexto de la sesión**:
+barridos de búsqueda amplios, leer documentación externa, correr una suite y traer solo los fallos.
+Trabajo cuyo resultado cabe en un párrafo.
+
+### Paso 4 — Auditar
+Aquí sí entran los subagentes de `agentes/`, y aquí está su valor real: **contexto fresco sobre un
+diff pequeño**. Se invocan **sobre el diff**, no sobre el repo.
+
+```
+revisor-codigo              siempre, en cualquier diff no trivial
+cazador-fallos-silenciosos  si hay try/catch, promesas, I/O o manejo de errores
+revisor-seguridad           si toca auth, sesiones, permisos, entrada de usuario o pagos
+revisor-datos               si toca esquema, migraciones, RLS o consultas
+revisor-visual              si toca .tsx, .css o cualquier cosa visual
+explorador                  antes de un refactor, para mapear el terreno sin ensuciar tu contexto
+```
+
+Nunca más de 2 o 3 en un mismo diff. Elegir por el disparador, no «por si acaso».
+
+### Paso 5 — Verificar de verdad
+Antes de decir que algo funciona:
+
+```bash
+node .brujula/verificar.mjs      # ganchos, secretos, tokens UI, typecheck, lint, test
+```
+
+Y si tocaste interfaz, **míralo**:
+
+```bash
+orca screenshot --if-changed     # omite la captura si la página no cambió
+orca snapshot --delta --interactive
+```
+
+«Debería funcionar» no es verificar.
+
+### Paso 6 — Documentar (en el momento, no al final)
+**No hay rito de «cierra la sesión».** Está retirado a propósito, porque era un punto único de
+fallo colocado justo donde más falla: cuando se llena la ventana, cuando dispara la compactación,
+cuando cierras la pestaña, cuando se te olvida, y **siempre** con workers en paralelo, que
+terminan y no vuelven a hablar nunca.
+
+En su lugar, tres niveles, cada uno en su momento:
+
+| Qué | Cuándo | Quién | Coste |
+|---|---|---|---|
+| **Bitácora** (qué pasó) | en cada commit | el hook de git | **cero tokens** |
+| **Decisión / error** (por qué) | en el momento en que ocurre | tú, ~150 palabras | mínimo |
+| **Pendientes** | al cerrar, si queda algo abierto | tú, 3 líneas | trivial |
+
+El gate de `commit-msg` **no te deja commitear código sin documentar**. La bitácora no cuenta como
+documentación: la escribe un script. Si el commit es de verdad trivial, usa un prefijo exento
+(`chore:`, `docs:`, `style:`, `test:`).
+
+Documentar la decisión del turno 12 en el turno 12 cuesta 150 palabras. Reconstruirla en el turno
+100 cuesta miles de tokens de output y sale peor, porque ya es una reconstrucción de memoria.
+
+---
+
+## 4. Los tres momentos de lo visual
+
+El error clásico es preguntar por colores en cada pantalla, o no preguntar nunca. Son tres
+momentos distintos y bien separados. Detalle completo en [[IDENTIDAD-VISUAL]].
+
+### Momento 1 — Una sola vez, en el bootstrap
+La **Entrevista de Identidad Visual**, junto a `vision.md`. Se pregunta por referencias humanas
+reales, densidad, modo claro/oscuro y personalidad; se proponen 3-4 direcciones concretas; el
+dueño elige una; se sellan los tokens en `globals.css` y en [[IDENTIDAD-VISUAL]].
+
+**Después de esto no se vuelve a preguntar por colores ni tipografías. Nunca.**
+
+### Momento 2 — Pantalla o flujo nuevo importante
+No se pregunta por paleta. Se proponen brevemente **2-3 opciones de composición y jerarquía**
+(qué va arriba, qué manda visualmente, cómo se agrupa) antes de escribir el `.tsx` completo. Si
+la pantalla es importante, la elección se registra con `_plantillas/direccion-visual.md`.
+
+### Momento 3 — Día a día
+**Cero interrupciones.** Se aplican los tokens y [[IDENTIDAD-VISUAL]], y se verifica el render
+real con el navegador de Orca. No se pregunta nada.
+
+---
+
+## 5. Trabajo en paralelo (Orca)
+
+**El estado de «quién está haciendo qué» NO vive en un archivo markdown.** En worktrees cada
+worker tiene su propia copia del repo: un archivo no se ve entre ramas, y si todos escriben las
+mismas líneas de prosa, el conflicto de merge está garantizado. Un semáforo así no previene
+choques: los crea.
+
+El estado real vive donde Orca lo gestiona:
+
+```bash
+orca orchestration task-list      # qué tareas hay y en qué estado
+orca worktree ps                  # qué worker está vivo y en qué rama
+orca orchestration task-update    # avance
+```
+
+`tareas.md` es el **backlog del dueño**, no un tablero de asignaciones. Se edita en `main`,
+preferiblemente por él. Estados: `pendiente` · `bloqueada (motivo)` · `hecha (fecha)` ·
+`fallida (enlace al post-mortem)`. **No hay «en curso».**
+
+---
+
+## 6. Si algo contradice la visión
+
+No lo ejecutes en silencio. Avisa al dueño antes y espera su OK. [[vision]] desempata cuando hay
+dos caminos técnicamente válidos; `restricciones.md` veta directamente.
+
+Y `obsidian/vision.md` **no lo editan las IAs**: el gate de `pre-commit` lo bloquea salvo que el
+dueño autorice explícitamente con `BRUJULA_ALLOW_VISION=1`.
