@@ -123,7 +123,15 @@ cualquier otro.}}
 **Por defecto: casi nada.** La animación de más es una de las señales más claras de interfaz
 generada por IA.
 
-| Qué se anima | Duración | Por qué |
+Cuando sí haga falta animar o pulir micro-interacciones (estados press/hover, apertura de popovers
+o drawers, transiciones de estado), usa las skills de **Emil Kowalski** (`emil-design-eng`,
+`animate`, `review-animations`) y decide en este orden:
+
+1. **¿Debe animarse siquiera?** Acciones de alta frecuencia (teclado, command palette, cambio de pestaña diario) van instantáneas o < 150 ms.
+2. **Propiedades y curvas:** animar solo propiedades compuestas (`transform`, `opacity`), nunca layout (`height`, `top`, `left`). Entradas con `ease-out` o springs físicos (**nunca** `ease-in` al entrar); popovers escalando desde su `transform-origin` real (nunca desde `scale(0)`).
+3. **Interrumpibilidad:** toda transición debe poder revertirse a mitad de camino sin saltos.
+
+| Qué se anima | Duración / curva | Por qué |
 |---|---|---|
 | {{...}} | {{...}} | {{...}} |
 
@@ -207,16 +215,36 @@ valores listos para pegar en **tweakcn**). El dueño elige **una**. Se sellan lo
 
 No se pregunta por paleta ni por tipografía: ya están decididas. Se proponen brevemente **2-3
 opciones de composición y jerarquía** —qué va arriba, qué manda visualmente, cómo se agrupa, qué
-se puede omitir— antes de escribir el `.tsx` completo. Si la pantalla es importante, la elección
-se registra con `_plantillas/direccion-visual.md`.
+se puede omitir— antes de escribir el `.tsx` completo (puedes apoyarte en los playbooks de
+`impeccable`: `shape`, `layout`, `typeset`). Si la pantalla es importante, la elección se registra
+con `_plantillas/direccion-visual.md`.
 
 Esto es lo que cierra el eje libre sin convertir cada pantalla en una entrevista.
 
 ### Momento 3 — Ajustes y día a día
 
-**Cero interrupciones.** Se aplican los tokens y esta página, y se verifica el render real:
+**Cero interrupciones.** Se aplican los tokens y esta página, usando cada skill en su capa exacta
+para no mezclar criterios ni inflar contexto:
+
+| Capa | Skill | Cuándo usarla (y qué evitar) |
+|---|---|---|
+| Sistema base y paneles SaaS | `ui-ux-pro-max` + `frontend-design` | Solo en el **Momento 1** o al añadir gráficas/patrones nuevos de industria. |
+| Jerarquía, limpieza y pulido | `impeccable` | Sobre pantallas existentes (`layout`, `typeset`, `quieter`, `bolder`, `polish`, `critique`, `audit`, `harden`). ❌ **Nunca** correr `/impeccable init` ni `document` (`PRODUCT.md` y `DESIGN.md` aquí ya son `vision.md` y esta página), ni instalar sus hooks de agente sobre Orca. |
+| Micro-interacciones y física | `emil-design-eng` · `animate` · `review-animations` | Detalles de interacción (hover/press, popovers, drawers, curvas, springs) y revisión de diffs con movimiento. |
+
+> **Nota sobre landings editoriales (`taste-skill`):** no instalarla globalmente para trabajar en
+> el interior de una app SaaS (sus reglas de una sección por pantalla y su navegador Chromium propio
+> chocan con paneles densos y con Orca). Si un día haces una web pública de marca en un repo aparte,
+> instálala solo a nivel de ese proyecto.
+
+Antes de dar una tarea visual por terminada, pasa el detector determinista (0 tokens) y **mira el
+render real**:
 
 ```bash
+# 1. Detector determinista anti-slop (62 reglas, 0 tokens, sin LLM — si está instalado):
+~/.agents/skills/impeccable/scripts/impeccable detect <ruta-del-archivo-o-carpeta>
+
+# 2. Verificación visual en el navegador nativo de Orca (sin inflar contexto):
 orca screenshot --if-changed            # omite la captura si nada cambió
 orca screenshot --annotate              # etiqueta los interactivos: [N] <-> @eN
 orca snapshot --interactive --compact    # solo botones/inputs, sin texto de pagina

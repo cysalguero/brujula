@@ -5,6 +5,25 @@ Si ya tienes la v2.0 funcionando, ve a **[COMO-MIGRAR-V2-A-V3.md](COMO-MIGRAR-V2
 
 ---
 
+## 0. Skills visuales recomendadas (una sola vez por máquina)
+
+Si construyes productos con interfaz en Orca, instala solo este conjunto quirúrgico en
+`~/.agents/skills/` (con junction/symlink a `~/.claude/skills/`):
+
+```bash
+npx skills add nextlevelbuilder/ui-ux-pro-max-skill
+npx skills add pbakaus/impeccable
+npx skills add emilkowalski/skills --skill emil-design-eng --skill animate --skill review-animations
+```
+
+> **Dos reglas para no romper Orca ni inflar contexto:**
+> - **No** uses `npx impeccable install` activando sus *hooks de agente* (Orca ya gestiona los
+>   slots de hooks de Claude Code, Codex y Gemini). Instala solo la skill y usa su detector por CLI.
+> - **No** instales las 22 skills completas de `emilkowalski/skills` (incluyen Swift, iOS y Expo);
+>   solo las 3 de arriba.
+
+---
+
 ## 1. Copiar la plantilla
 
 **PowerShell (Windows)**

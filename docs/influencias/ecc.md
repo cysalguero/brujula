@@ -103,7 +103,10 @@ evitar el choque:
 
 Un catálogo así solo se mantiene vivo si alguien lo usa. En un proyecto de una persona, 328 skills
 son 328 cosas que envejecen sin que nadie lo note. Las skills que sí se usan aquí se instalan
-sueltas y a propósito (`ui-ux-pro-max`, `frontend-design`).
+sueltas, por capa y sin engordar el prefijo de arranque: `ui-ux-pro-max` + `frontend-design`
+(sistema base y paletas), `impeccable` (jerarquía, pulido y detector anti-slop CLI, **sin** sus
+hooks de agente para no pisar Orca) y solo las 3 skills web de `emilkowalski/skills`
+(`emil-design-eng`, `animate`, `review-animations`, descartando las 19 de iOS/Swift/Expo).
 
 ### 4. Los 20 directorios de harness en el repo — **rechazado**
 

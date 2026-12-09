@@ -105,9 +105,12 @@ El error clásico es preguntar por colores en cada pantalla, o no preguntar nunc
    humanas reales, densidad, modo, personalidad. Con `ui-ux-pro-max` y `frontend-design` se
    proponen 3-4 direcciones concretas, el dueño elige una, y los tokens se sellan en `globals.css`
    y en `IDENTIDAD-VISUAL.md`. **Después no se vuelve a preguntar por colores. Nunca.**
-2. **Momento 2 — pantalla o flujo nuevo importante.** Solo composición y jerarquía, nunca paleta.
-3. **Momento 3 — día a día.** Cero interrupciones: se aplican los tokens y se **mira el render**
-   con `orca screenshot --if-changed`.
+2. **Momento 2 — pantalla o flujo nuevo importante.** Solo composición y jerarquía (con apoyo de
+   `impeccable`: `shape`, `layout`, `typeset`), nunca paleta.
+3. **Momento 3 — día a día.** Cero interrupciones: se aplican los tokens, se pulen jerarquía
+   (`impeccable`) y micro-interacciones (`emil-design-eng`, `animate`, `review-animations`), se
+   pasa el detector anti-slop de 0 tokens (`impeccable detect`) y se **mira el render** con
+   `orca screenshot --if-changed`.
 
 ---
 

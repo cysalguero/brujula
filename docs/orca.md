@@ -151,8 +151,9 @@ Tres reglas:
    principio del prompt: cualquier cambio invalida la caché completa y la reconstruye al doble.
 
 Y un detalle de Orca: los hooks de Claude Code, Codex y Gemini **son suyos**
-(`orca agent hooks on|off`). No instales ahí suites de hooks de terceros; para enforcement usa los
-hooks de git de la Brújula, que además son agnósticos de marca.
+(`orca agent hooks on|off`). No instales ahí suites de hooks de terceros (ni de ECC ni el *design
+hook* de `npx impeccable install`: instala solo la skill en `~/.agents/skills/` y corre su detector
+por CLI); para enforcement usa los hooks de git de la Brújula, que además son agnósticos de marca.
 
 ## 6. El ciclo completo, en Orca
 
