@@ -1,4 +1,4 @@
-# Brujula v3.0
+# Brujula
 # CRITICO EN WINDOWS: los hooks de git los ejecuta sh (Git Bash). Un solo \r\n
 # al final de la shebang hace que Windows falle con un error ilegible tipo
 # "cannot execute: required file not found" o "\r: command not found", y el

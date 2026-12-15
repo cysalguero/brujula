@@ -1,5 +1,5 @@
 #!/bin/sh
-# Brujula v3.0 - commit-msg
+# Brujula - commit-msg
 # Gate de documentacion. Vive aqui y no en pre-commit porque necesita leer el
 # mensaje del commit, que todavia no existe cuando corre pre-commit.
 #

@@ -15,8 +15,11 @@ La fuente es `.brujula/gancho.md`; para cambiarlo, edítalo ahí y corre `node .
 | tocar `.tsx`, `.css`, o cualquier cosa visual | `obsidian/IDENTIDAD-VISUAL.md` |
 | decidir qué IA o qué modelo usar para una subtarea | `obsidian/ENRUTAMIENTO.md` |
 | retomar trabajo a medias | `obsidian/tareas.md` y `obsidian/planes/` |
+| planificar algo grande, antes de proponer el plan | `obsidian/INTERROGATORIO.md` |
+| diagnosticar un bug cuya causa no está clara | `obsidian/DIAGNOSTICO.md` |
 
-Para una consulta suelta que no toca el proyecto, no abras nada de esto.
+Para una consulta suelta que no toca el proyecto, no abras nada de esto. Y las dos últimas filas
+son condicionales de verdad: en una sesión de implementar algo ya decidido, ninguna aplica.
 
 ## Calidad al 100 %, cero desperdicio
 

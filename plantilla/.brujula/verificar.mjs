@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Brujula v3.0 - verificador. Cero dependencias npm. Windows y POSIX.
+// Brujula - verificador. Cero dependencias npm. Windows y POSIX.
+// La version es unica y vive en .brujula/VERSION; no se repite en ningun otro sitio.
 //
 //   node .brujula/verificar.mjs --staged          pre-commit (lo que esta en el indice)
 //   node .brujula/verificar.mjs --mensaje <file>  commit-msg (gate de documentacion)
@@ -20,6 +21,12 @@ const args = process.argv.slice(2);
 const MODO = args.includes('--staged') ? 'staged' : args.includes('--ci') ? 'ci' : args.includes('--mensaje') ? 'mensaje' : 'local';
 const ARCHIVO_MENSAJE = MODO === 'mensaje' ? args[args.indexOf('--mensaje') + 1] : null;
 const SALTAR = new Set((process.env.BRUJULA_SKIP || '').split(',').map((s) => s.trim()).filter(Boolean));
+
+/** Fuente unica de la version. Subir de version = editar .brujula/VERSION y nada mas. */
+const VERSION = (() => {
+  try { return readFileSync(join(RAIZ, '.brujula/VERSION'), 'utf8').trim() || '?'; }
+  catch { return '?'; }
+})();
 
 const config = JSON.parse(readFileSync(join(RAIZ, '.brujula/config.json'), 'utf8'));
 const gates = config.gates || {};
@@ -237,7 +244,7 @@ if (activo('comandos') && MODO !== 'mensaje') {
 // ============================================================== informe
 
 const etiqueta = { staged: 'pre-commit', mensaje: 'commit-msg', ci: 'CI', local: 'local' }[MODO];
-console.log(`\nBrujula v3.0 - verificacion (${etiqueta}) - ${archivos.length} archivo(s)`);
+console.log(`\nBrujula v${VERSION} - verificacion (${etiqueta}) - ${archivos.length} archivo(s)`);
 
 if (hechos.length) for (const h of hechos) console.log(`  ok    ${h}`);
 if (avisos.length) for (const a of avisos) console.log(`  nota  ${a}`);

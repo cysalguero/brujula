@@ -22,6 +22,14 @@ actualizado: {{AAAA-MM-DD}}
 | [[ENRUTAMIENTO]] | Qué IA y qué modelo para qué subtarea. |
 | [[IDENTIDAD-VISUAL]] | Tokens, tipografía y criterio estético. |
 
+## Método (se abre **solo** cuando aplica, nunca de rutina)
+
+| Página | Cuándo |
+|---|---|
+| [[INTERROGATORIO]] | Vas a planificar algo grande y necesitas sacarle las decisiones al dueño. |
+| [[DIAGNOSTICO]] | Hay un bug y su causa no está clara. |
+| [[glosario]] | Se está hablando del dominio, o hay un término vago que afilar. |
+
 ## Estado
 
 | Página | Para qué |
@@ -50,7 +58,8 @@ _(Sin páginas todavía. Se llena sola con `node .brujula/generar.mjs` en cuanto
 | Lo que descubriste | Dónde va |
 |---|---|
 | Cómo funciona un área del código | `wiki/area.md` |
-| Por qué se eligió A y no B | `wiki/decisiones/` (`_plantillas/decision.md`) |
+| Por qué se eligió A y no B | `wiki/decisiones/` (`_plantillas/decision.md`), **solo si cumple las tres condiciones** |
 | Un error que costó caro | `wiki/errores/` (`_plantillas/post-mortem.md`) |
 | Una dirección visual elegida | `wiki/decisiones/` (`_plantillas/direccion-visual.md`) |
+| Qué significa una palabra del dominio | [[glosario]], en el momento en que se afila |
 | Qué pasó en un commit | nada: lo escribe el hook en `log/` |

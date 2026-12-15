@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Brujula v3.0 - generador de ganchos, agentes e indice.
+// Brujula - generador de ganchos, agentes e indice.
 // Cero dependencias npm. Funciona igual en Windows y POSIX.
+// La version es unica y vive en .brujula/VERSION; no se repite en ningun otro sitio.
 //
 //   node .brujula/generar.mjs            genera y escribe
 //   node .brujula/generar.mjs --check    no escribe; sale 1 si algo esta desincronizado
@@ -12,6 +13,13 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOLO_CHECK = process.argv.includes('--check');
 const AVISO = 'ARCHIVO GENERADO por .brujula/generar.mjs - no editar a mano.';
+
+/** Fuente unica de la version. Subir de version = editar .brujula/VERSION y nada mas. */
+function version() {
+  try { return readFileSync(join(RAIZ, '.brujula/VERSION'), 'utf8').trim() || '?'; }
+  catch { return '?'; }
+}
+const VERSION = version();
 
 const p = (...x) => join(RAIZ, ...x);
 const leer = (f) => readFileSync(f, 'utf8');
@@ -168,7 +176,7 @@ if (SOLO_CHECK) {
   process.exit(0);
 }
 
-console.log(`Brujula: generado para [${activos.join(', ')}]`);
+console.log(`Brujula v${VERSION}: generado para [${activos.join(', ')}]`);
 console.log(`  ganchos: ${[...archivosGancho.keys()].join(', ')}`);
 console.log(`  agentes: ${agentes.length} en obsidian/agentes/`);
 if (escritos.length) { console.log('  escritos:'); for (const f of escritos) console.log(`    - ${f}`); }

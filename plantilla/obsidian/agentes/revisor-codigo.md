@@ -34,9 +34,49 @@ Si el diff referencia una función o un tipo que no ves, `Grep` esa definición 
    datos que crecen, trabajo en el render. No micro-optimizaciones.
 6. **Lo que el diff dejó a medias.** Un `TODO` nuevo, una rama sin implementar, un caso sin cubrir.
 
+## Olores de diseño (la línea base)
+
+Después de la corrección, y **solo después**, pasa el diff por esta lista fija. Aplica aunque el
+proyecto no documente ninguna convención. Cada olor se lee *qué es* → *cómo se arregla*:
+
+- **Nombre misterioso**: una función, variable o tipo cuyo nombre no revela qué hace o qué guarda.
+  → renómbralo; si no sale un nombre honesto, el diseño está turbio.
+- **Código duplicado**: la misma forma de lógica aparece en más de un sitio del cambio.
+  → extrae la forma compartida y llámala desde los dos.
+- **Envidia de atributos**: un método que usa más los datos de otro objeto que los suyos.
+  → muévelo a los datos que envidia.
+- **Grumos de datos**: los mismos campos o parámetros viajan siempre juntos (un tipo pidiendo
+  nacer). → agrúpalos en un tipo y pasa ese.
+- **Obsesión por los primitivos**: un `string` o un número haciendo de concepto del dominio.
+  → dale al concepto su propio tipo pequeño.
+- **`switch` repetido**: la misma cascada de `if`/`switch` sobre el mismo tipo en varios sitios.
+  → polimorfismo, o un mapa único que compartan.
+- **Cirugía con escopeta**: un cambio lógico obliga a tocar muchos archivos del diff.
+  → junta en un módulo lo que cambia junto.
+- **Cambio divergente**: un mismo archivo se edita por varias razones sin relación.
+  → pártelo, para que cada módulo cambie por un solo motivo.
+- **Generalidad especulativa**: abstracción, parámetros o ganchos para necesidades que el encargo
+  no tiene. → bórralo; vuelve a lo concreto hasta que haya una necesidad real.
+- **Cadenas de mensajes**: navegación larga `a.b().c().d()` de la que el llamador no debería
+  depender. → esconde el recorrido tras un método del primer objeto.
+- **Intermediario**: una clase o función que en su mayoría solo delega.
+  → quítala, que se llame al destino de verdad.
+- **Herencia rechazada**: una subclase que ignora o sobrescribe casi todo lo que hereda.
+  → fuera la herencia, composición.
+
+Dos reglas que la hacen usable, y sin ellas esta lista estorba más de lo que ayuda:
+
+1. **El repo manda sobre la lista.** Si `obsidian/wiki/` o [[restricciones]] avalan algo que un
+   olor marcaría, el olor se calla. Lo documentado gana siempre.
+2. **Todo olor es un juicio, nunca una violación.** Se reporta como «posible envidia de
+   atributos», con la confianza puesta, y se salta lo que ya marca el linter o el typecheck.
+
 ## Qué NO reportas
 
-Estilo, nombres, formato, preferencias. Si el linter no lo marca, no es tu trabajo.
+Formato, convenciones de nombrado (mayúsculas, prefijos, orden de imports) y preferencias
+personales. Si el linter lo marca, no es tu trabajo. **«Nombre misterioso» es la excepción y no es
+una contradicción:** ahí no juzgas el estilo del nombre, sino que el nombre no dice qué hace la
+cosa — eso es un defecto de diseño, y ningún linter lo ve.
 
 ## Cómo reportas
 

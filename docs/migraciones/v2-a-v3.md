@@ -3,7 +3,7 @@
 Para proyectos que **ya están trabajando** con la v2.0. Nada de lo que escribiste se pierde ni se
 reescribe: la migración **añade** el motor y **mueve** dos carpetas.
 
-Si el proyecto no tiene Brújula todavía, ve a **[COMO-INSTANCIAR.md](COMO-INSTANCIAR.md)**.
+Si el proyecto no tiene Brújula todavía, ve a **[INSTALACION.md](../../INSTALACION.md)**.
 
 ---
 
@@ -48,7 +48,7 @@ Si el proyecto no tiene Brújula todavía, ve a **[COMO-INSTANCIAR.md](COMO-INST
 ### PowerShell (Windows)
 
 ```powershell
-$BRUJULA = "C:\Users\juanc\Desktop\llm-wiki-brujula"   # este repo
+$BRUJULA = "C:\ruta\a\brujula"                          # el clon de este repo
 $P       = "C:\ruta\a\tu-proyecto-v2"                   # tu proyecto
 Set-Location $P
 git switch -c migrar-brujula-v3
@@ -97,7 +97,7 @@ Copy-Item "$BRUJULA\plantilla\obsidian\log\LEEME.md" -Destination "$P\obsidian\l
 ### Bash (macOS, Linux, Git Bash)
 
 ```bash
-BRUJULA=~/Desktop/llm-wiki-brujula     # este repo
+BRUJULA=/ruta/a/brujula                # el clon de este repo
 P=/ruta/a/tu-proyecto-v2               # tu proyecto
 cd "$P" && git switch -c migrar-brujula-v3
 
@@ -252,7 +252,7 @@ Si prefieres que la IA haga todo lo anterior: abre Claude (o la IA que uses) **e
 proyecto v2.0** y pega esto tal cual.
 
 ```text
-Este proyecto usa la metodología «LLM Wiki Brújula v2.0» y vamos a migrarlo a v3.0.
+Este proyecto usa la metodología «Brújula v2.0» y vamos a migrarlo a v3.0.
 Los archivos nuevos de la plantilla puede que ya estén copiados o puede que no: compruébalo
 antes de nada. El repositorio de la Brújula está en: {{RUTA_AL_REPO_BRUJULA}}
 
@@ -355,7 +355,7 @@ Enséñame la salida de las cuatro.
 
 PASO 9 — Commit de la migración
   git add -A
-  git commit -m "chore: migrar LLM Wiki Brujula v2.0 -> v3.0"
+  git commit -m "chore: migrar la Brujula v2.0 -> v3.0"
 NO hagas push. Dime qué quedó en la rama para que yo lo revise.
 
 Al terminar, dame un resumen de 10 líneas: qué se movió, qué se fusionó, qué decisiones tomé

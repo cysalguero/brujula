@@ -9,6 +9,7 @@ vez y funcionan en todas las IAs**.
 | Agente | Disparador objetivo |
 |---|---|
 | `revisor-codigo` | cualquier diff no trivial |
+| `revisor-encargo` | hay un plan aprobado o un pendiente de `tareas.md` detrás del cambio |
 | `cazador-fallos-silenciosos` | el diff toca `try/catch`, promesas, I/O o red |
 | `revisor-seguridad` | el diff toca auth, sesiones, permisos, entrada de usuario o pagos |
 | `revisor-datos` | el diff toca esquema, migraciones, RLS o consultas |
@@ -29,6 +30,10 @@ se trabaja con información degradada. **El plan lo escribe quien va a ejecutarl
 
 **2. Se invocan SOBRE EL DIFF, no sobre el repo.** `git diff HEAD` primero. Solo se abre lo que
 el diff obliga a entender.
+
+**3. Un eje por agente.** `revisor-codigo` mide si el código está bien; `revisor-encargo` mide si
+es lo que se pidió. Son ejes que se pasan y se fallan por separado, y mezclarlos hace que uno tape
+al otro. Ningún agente reporta fuera de su eje, aunque lo vea.
 
 ## Calidad al 100 %, cero desperdicio
 

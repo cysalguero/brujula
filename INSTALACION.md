@@ -1,7 +1,7 @@
-# Cómo instanciar la Brújula v3.0 en un proyecto
+# Instalación — instanciar la Brújula en un proyecto
 
 Para un proyecto **nuevo**, o uno existente que todavía no tiene Brújula.
-Si ya tienes la v2.0 funcionando, ve a **[COMO-MIGRAR-V2-A-V3.md](COMO-MIGRAR-V2-A-V3.md)**.
+Si ya tienes la v2.0 funcionando, ve a **[docs/migraciones/v2-a-v3.md](docs/migraciones/v2-a-v3.md)**.
 
 ---
 
@@ -92,7 +92,7 @@ Abre la IA que vayas a usar **en la raíz del proyecto** y pega el prompt siguie
 entrevistas (visión e identidad visual) y deja el vault relleno y verificado.
 
 ```text
-Vas a instanciar la metodología «LLM Wiki Brújula v3.0» en este proyecto. Los archivos
+Vas a instanciar la metodología «Brújula» en este proyecto. Los archivos
 ya están copiados. Trabaja en este orden y NO te saltes pasos.
 
 PASO 0 — Orientarte
@@ -103,10 +103,16 @@ localiza con Grep y lee con offset/limit lo que necesites. Si el proyecto está 
 dilo y pasa al PASO 1.
 
 PASO 1 — Entrevista de VISIÓN
+Lee primero obsidian/INTERROGATORIO.md: es el método de las dos entrevistas que vienen.
 Entrevístame para rellenar obsidian/vision.md, con las preguntas de cada sección de esa
 plantilla: para qué existe el proyecto, a quién sirve, qué hace en mis palabras, cómo
 quiero que se sienta, qué reglas nunca quiero romper, hacia dónde va.
-Hazme las preguntas de a pocas, conversando. No las vuelques todas de golpe.
+Por rondas, cada pregunta con tu recomendación. En la primera ronda la frontera es
+pequeña de por sí —casi todo depende de "qué es esto"—, así que parecerá una
+conversación. Lo que NO vale es volcarme las veinte de golpe, ni preguntarme de una en
+una cuando ya hay cinco que se pueden responder.
+Los términos del dominio que vayamos afilando, anótalos en obsidian/glosario.md según
+salgan. No los acumules para el final.
 Redacta el borrador, muéstramelo y corrígelo hasta que yo lo apruebe.
 
 PASO 2 — Entrevista de IDENTIDAD VISUAL   (sáltate este paso si el proyecto no tiene interfaz)
@@ -145,7 +151,7 @@ Una cuota que se agota en veinte minutos NO es un pool de respaldo: anótala com
 
 PASO 6 — Primeros pendientes
 Rellena obsidian/tareas.md con los pendientes reales. Sin estado «en curso»: ese estado
-no existe en v3.0.
+no existe en la v3.
 
 PASO 7 — Generar y verificar
   node .brujula/generar.mjs
@@ -160,7 +166,7 @@ plantillas que ya están rellenas.
 
 PASO 9 — Primer commit
   git add -A
-  git commit -m "chore: instanciar LLM Wiki Brujula v3.0"
+  git commit -m "chore: instanciar la Brujula"
 Usa el prefijo `chore:` porque es el bootstrap y todavía no hay una decisión que documentar.
 Después del commit, `git status` debe quedar LIMPIO: la bitácora entra dentro del propio
 commit. Si queda algo modificado sin commitear, avísame: es un fallo de los hooks.

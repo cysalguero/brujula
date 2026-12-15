@@ -17,10 +17,12 @@
     "tokensUI": true
   },
   "prefijosExentos": ["chore:", "docs:", "style:", "test:", "Merge ", "Revert "],
+  "ramasProtegidas": ["main", "master"],
   "_comentarios": {
     "codeDirs": "Si se toca algo aqui, el gate de documentacion exige una nota en docDirs.",
     "uiDirs": "Donde se prohiben colores crudos (#hex, rgb(), bg-[...]). Solo tokens.",
     "comandos": "Vacio = no se ejecuta. Rellenar con los comandos reales del proyecto.",
-    "prefijosExentos": "Mensajes de commit que no necesitan documentacion."
+    "prefijosExentos": "Mensajes de commit que no necesitan documentacion.",
+    "ramasProtegidas": "El hook pre-push bloquea reescribir su historia o borrarlas. Lista vacia = sin proteccion."
   }
 }

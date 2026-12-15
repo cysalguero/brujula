@@ -1,0 +1,65 @@
+name: plantilla
+
+# CI de ESTE repositorio (no el de los proyectos instanciados: ese vive en
+# plantilla/.github/workflows/verificar.yml y viaja con la copia).
+#
+# Comprueba las dos cosas que de verdad rompen la plantilla:
+#   1. El generador deja de ser idempotente o peta.
+#   2. Un hook con error de sintaxis o con CRLF, que en el proyecto del usuario
+#      falla con un mensaje ilegible y deja los gates muertos en silencio.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  plantilla:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plantilla
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sintaxis de los hooks
+        run: |
+          for h in .githooks/*; do
+            sh -n "$h" || { echo "::error file=plantilla/$h::sintaxis invalida"; exit 1; }
+            case "$(head -c 200 "$h" | tr -d '\n')" in
+              *$'\r'*) echo "::error file=plantilla/$h::tiene CRLF; .gitattributes debe forzar LF"; exit 1 ;;
+            esac
+          done
+          echo "hooks: sintaxis y saltos de linea correctos"
+
+      - name: El generador corre
+        run: node .brujula/generar.mjs
+
+      - name: Y es idempotente
+        run: node .brujula/generar.mjs --check
+
+      - name: Los gates pasan sobre la propia plantilla
+        run: node .brujula/verificar.mjs --ci
+
+      - name: La version existe y tiene forma de version
+        run: |
+          V=$(cat .brujula/VERSION)
+          echo "VERSION = $V"
+          case "$V" in
+            [0-9]*.[0-9]*) ;;
+            *) echo "::error::.brujula/VERSION no parece una version"; exit 1 ;;
+          esac
+
+      - name: El CHANGELOG menciona esta version
+        working-directory: .
+        run: |
+          V=$(cat plantilla/.brujula/VERSION)
+          grep -q "^## \[$V" CHANGELOG.md \
+            || { echo "::error file=CHANGELOG.md::falta la entrada [$V]"; exit 1; }
+          echo "CHANGELOG: entrada [$V] presente"

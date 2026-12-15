@@ -1,8 +1,11 @@
 ---
 tipo: protocolo
-version: 3.0
 actualizado: {{AAAA-MM-DD}}
 ---
+
+<!-- La version de la Brujula no se anota aqui: vive en .brujula/VERSION, y es la unica.
+     Un numero de version repetido en un documento se queda viejo sin que nadie lo note. -->
+
 
 # PROTOCOLO — cómo se trabaja en {{PROYECTO}}
 
@@ -50,6 +53,9 @@ en el historial de un chat, está perdida.
 | [[INDICE]] | El mapa de la wiki. Se genera solo. |
 | [[ENRUTAMIENTO]] | Qué IA y qué modelo para qué subtarea. |
 | [[IDENTIDAD-VISUAL]] | Los tokens, la tipografía y el criterio estético. |
+| [[INTERROGATORIO]] | Cómo se le sacan las decisiones al dueño. Solo al planificar algo grande. |
+| [[DIAGNOSTICO]] | Cómo se encuentra la causa de un bug. Solo cuando no está clara. |
+| [[glosario]] | Qué significa cada palabra del dominio. Se escribe más que se lee. |
 | [[tareas]] | El backlog del dueño. |
 | `wiki/` | Cómo funciona cada área. Una página por área. |
 | `wiki/decisiones/` | Por qué se eligió A y no B. |
@@ -72,9 +78,15 @@ Leer de más cuesta; leer de menos cuesta más. El criterio es mecánico:
 | tocar `.tsx`, `.css` o cualquier cosa visual | `IDENTIDAD-VISUAL.md` |
 | decidir qué IA/modelo usar para una subtarea | `ENRUTAMIENTO.md` |
 | retomar trabajo a medias | `tareas.md` y `planes/` |
+| **planificar algo grande** (Paso 2) | `INTERROGATORIO.md` |
+| **diagnosticar un bug cuya causa no está clara** | `DIAGNOSTICO.md` |
+| hablar del dominio, o afilar un término | `glosario.md` |
 
 Para una pregunta suelta que no toca el proyecto, **no abras nada de esto**. Y nada de esto se
 relee en cada mensaje: una vez por sesión.
+
+Las tres últimas filas son **condicionales de verdad**, no «por si acaso»: en una sesión normal de
+implementar algo ya decidido no se abre ninguna de las tres.
 
 ---
 
@@ -87,6 +99,14 @@ con `offset`/`limit` para leer solo la parte que importa.
 ### Paso 2 — Planificar (solo si la tarea es grande)
 Una tarea es grande si cruza áreas, es un refactor, o es un bug cuya causa no está clara.
 Entonces: un plan en `planes/AAAA-MM-DD-tema.md`, **aprobado por el dueño antes de ejecutar**.
+
+El plan no se adivina: se **interroga**. El método está en [[INTERROGATORIO]] y se resume en una
+regla — **los hechos son tu trabajo, las decisiones son suyas**. Nunca le preguntes algo que
+estaba en un archivo; nunca decidas por él algo que cambia la forma del producto. Las preguntas
+van en rondas, toda la frontera de golpe, cada una con tu recomendación.
+
+Si el bug es el que no tiene causa clara, el plan sale de [[DIAGNOSTICO]], no de una lluvia de
+ideas: primero el bucle, después las hipótesis.
 
 El plan lo escribe **quien va a ejecutarlo**, no un subagente. Un subagente que planifica explora
 en frío, entrega un plan con pérdida, y luego el que ejecuta tiene que volver a explorar: se paga
@@ -106,6 +126,7 @@ diff pequeño**. Se invocan **sobre el diff**, no sobre el repo.
 
 ```
 revisor-codigo              siempre, en cualquier diff no trivial
+revisor-encargo             si hay un plan aprobado o un pendiente de tareas.md detrás
 cazador-fallos-silenciosos  si hay try/catch, promesas, I/O o manejo de errores
 revisor-seguridad           si toca auth, sesiones, permisos, entrada de usuario o pagos
 revisor-datos               si toca esquema, migraciones, RLS o consultas
@@ -114,6 +135,11 @@ explorador                  antes de un refactor, para mapear el terreno sin ens
 ```
 
 Nunca más de 2 o 3 en un mismo diff. Elegir por el disparador, no «por si acaso».
+
+**Los dos primeros miden cosas distintas y por eso no se mezclan.** `revisor-codigo` pregunta «¿está
+bien hecho?»; `revisor-encargo` pregunta «¿es lo que se pidió?». Un cambio puede pasar uno y fallar
+el otro: código impecable que implementa lo que nadie pidió, o código que hace justo lo pedido y
+rompe las convenciones. Si se reportan juntos, un eje tapa al otro. Se leen por separado.
 
 ### Paso 5 — Verificar de verdad
 Antes de decir que algo funciona:
@@ -148,6 +174,15 @@ En su lugar, tres niveles, cada uno en su momento:
 El gate de `commit-msg` **no te deja commitear código sin documentar**. La bitácora no cuenta como
 documentación: la escribe un script. Si el commit es de verdad trivial, usa un prefijo exento
 (`chore:`, `docs:`, `style:`, `test:`).
+
+**Pero el gate pide una nota, no una página de decisión.** No toda nota es un ADR: una página de
+`wiki/decisiones/` solo se justifica si se cumplen **las tres** condiciones que lleva escritas
+`_plantillas/decision.md` —difícil de revertir · sorprendente sin contexto · trade-off real—. Si
+falta una, la nota va a la página de wiki del área. Un `wiki/decisiones/` lleno de obviedades hace
+que tampoco se lean las tres que importaban.
+
+Y un cuarto nivel que no cuesta nada porque ocurre mientras hablas: **un término del dominio que se
+afila se escribe en [[glosario]] en ese momento.** Acumularlos para el final es perderlos.
 
 Documentar la decisión del turno 12 en el turno 12 cuesta 150 palabras. Reconstruirla en el turno
 100 cuesta miles de tokens de output y sale peor, porque ya es una reconstrucción de memoria.

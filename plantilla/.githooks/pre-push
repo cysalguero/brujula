@@ -1,0 +1,69 @@
+#!/bin/sh
+# Brujula - pre-push
+#   Bloquea las dos operaciones de push que NO se pueden deshacer:
+#     1. Reescribir la historia de una rama protegida (push no-fast-forward).
+#     2. Borrar una rama protegida del remoto.
+#
+# Por que aqui y no en un hook de agente:
+#   Un hook de Claude Code que filtre `git push` solo protege de Claude Code; no se dispara
+#   cuando trabaja Gemini, Codex ni cuando empujas tu a mano. Y en este entorno Orca ocupa los
+#   eventos de hooks de los harnesses (ver docs/influencias/ecc.md). Un hook de git es agnostico
+#   de marca, viaja en el repositorio y se versiona con el.
+#
+# Por que se detecta el no-fast-forward y no la cadena "--force":
+#   Git no le pasa los flags al hook. Comparar los sha es exacto y ademas atrapa cualquier
+#   forma de reescritura (--force, --force-with-lease, push de una rama rebaseada), sin
+#   depender de como se escribio el comando.
+#
+# Escape:  BRUJULA_PUSH_FORZADO=1 git push ...
+set -e
+
+[ -n "$BRUJULA_PUSH_FORZADO" ] && exit 0
+
+CERO='0000000000000000000000000000000000000000'
+
+PROTEGIDAS=$(node -p "(JSON.parse(require('fs').readFileSync('.brujula/config.json','utf8')).ramasProtegidas||['main','master']).join(' ')" 2>/dev/null) || PROTEGIDAS='main master'
+[ -z "$PROTEGIDAS" ] && exit 0
+
+esta_protegida() {
+  for r in $PROTEGIDAS; do
+    [ "$1" = "$r" ] && return 0
+  done
+  return 1
+}
+
+# stdin:  <ref_local> <sha_local> <ref_remota> <sha_remoto>
+while read -r REF_LOCAL SHA_LOCAL REF_REMOTA SHA_REMOTO; do
+  [ -z "$REF_REMOTA" ] && continue
+
+  RAMA=${REF_REMOTA#refs/heads/}
+  esta_protegida "$RAMA" || continue
+
+  # --- 1. Borrado de rama protegida ---
+  if [ "$SHA_LOCAL" = "$CERO" ]; then
+    echo "" >&2
+    echo "  BRUJULA: bloqueado el borrado de la rama protegida '$RAMA'." >&2
+    echo "  Si de verdad quieres borrarla:  BRUJULA_PUSH_FORZADO=1 git push ..." >&2
+    echo "" >&2
+    exit 1
+  fi
+
+  # Rama nueva en el remoto: no hay historia que reescribir.
+  [ "$SHA_REMOTO" = "$CERO" ] && continue
+
+  # --- 2. Reescritura de historia (el remoto no es ancestro de lo que empujas) ---
+  if ! git merge-base --is-ancestor "$SHA_REMOTO" "$SHA_LOCAL" 2>/dev/null; then
+    PERDIDOS=$(git rev-list --count "$SHA_LOCAL..$SHA_REMOTO" 2>/dev/null || echo '?')
+    echo "" >&2
+    echo "  BRUJULA: bloqueado el push que reescribe '$RAMA'." >&2
+    echo "  Hay $PERDIDOS commit(s) en el remoto que este push eliminaria." >&2
+    echo "" >&2
+    echo "  Casi siempre lo correcto es:   git pull --rebase" >&2
+    echo "  Si de verdad hay que reescribir, y el dueno lo sabe:" >&2
+    echo "      BRUJULA_PUSH_FORZADO=1 git push --force-with-lease" >&2
+    echo "" >&2
+    exit 1
+  fi
+done
+
+exit 0

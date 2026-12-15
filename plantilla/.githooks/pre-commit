@@ -1,5 +1,5 @@
 #!/bin/sh
-# Brujula v3.0 - pre-commit
+# Brujula - pre-commit
 #   1. Verifica (vision, secretos, tokens UI, ganchos, typecheck/lint/test).
 #   2. Si pasa, anade la linea de bitacora AL PROPIO COMMIT, a cero tokens.
 #

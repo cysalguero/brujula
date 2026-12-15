@@ -31,7 +31,7 @@ mantiene: el dueño
 
 ## Hecho
 
-- [x] {{AAAA-MM-DD}} — Bootstrap del vault LLM Wiki Brújula v3.0
+- [x] {{AAAA-MM-DD}} — Bootstrap del vault de la Brújula
 
 ## Fallidas
 
